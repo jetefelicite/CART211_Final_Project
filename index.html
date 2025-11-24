@@ -7,7 +7,7 @@
 <!-- Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet" />
 <style>
-  /* Reset */
+ 
   * {
     margin: 0; padding: 0; box-sizing: border-box;
   }
@@ -57,7 +57,7 @@
     line-height: 1.5;
   }
 
-  /* --- Scene 1: Home - Foggy gradient reacts to mouse --- */
+
   #scene1 {
     background: radial-gradient(circle at center, #f6fafc 0%, #c9d9e7 70%);
     cursor: default;
@@ -73,7 +73,7 @@
     z-index: 1;
   }
 
-  /* --- Scene 2: Data Mist with p5.js canvas --- */
+
   #scene2 {
     background: #dceeff;
     cursor: crosshair;
@@ -89,7 +89,7 @@
     pointer-events: auto;
   }
 
-  /* --- Scene 3: Growth --- */
+
   #scene3 {
     background: #e4f1ff;
     position: relative;
@@ -116,7 +116,7 @@
     to { height: 80px; opacity: 0.7; }
   }
 
-  /* --- Scene 4: Reflection Pool --- */
+
   #scene4 {
     background: #c8e1ff;
     cursor: pointer;
@@ -149,7 +149,7 @@
     }
   }
 
-  /* --- Scene 5: The Network Soil with Tornado Canvas --- */
+
   #scene5 {
     position: relative;
     background: #1f2937;
@@ -205,7 +205,7 @@
     user-select: none;
   }
 
-  /* --- Scene 6: Memory Garden --- */
+ 
   #scene6 {
     background: #f9fafb;
     position: relative;
@@ -221,7 +221,7 @@
     white-space: nowrap;
   }
 
-  /* --- Scene 7: Weather Report --- */
+
   #scene7 {
     background: #dbeafe;
     position: relative;
@@ -239,7 +239,7 @@
     user-select: none;
   }
 
-  /* --- Scene 8: Discomfort --- */
+
   #scene8 {
     background: #000;
     color: #fff;
@@ -265,7 +265,7 @@
     100% { text-shadow: -2px 0 red, 2px 0 cyan; }
   }
 
-  /* --- Scene 9: Quiet Bloom --- */
+
   #scene9 {
     background: #f3f4f6;
     color: #6b7280;
@@ -286,7 +286,7 @@
     50% { transform: scale(1.05); opacity: 1; }
   }
 
-  /* --- Scene 10: Exit / Reflection --- */
+ 
   #scene10 {
     background: #1e293b;
     color: #f9fafb;
@@ -315,73 +315,73 @@
 <body>
 <div id="container">
 
-  <!-- Scene 1: Home -->
+ 
   <section id="scene1" class="scene active" aria-label="Home: The Cloud Field">
     <div id="fog"></div>
     <h1>The Cloud Field</h1>
     <p>“Every trace you leave becomes weather.”</p>
   </section>
 
-  <!-- Scene 2: Data Mist with p5.js canvas -->
+ 
   <section id="scene2" class="scene" aria-label="Data Mist">
     <p style="position: relative; z-index: 10; color: #004466; font-weight: 600;">
       You think you browse; the field listens.
     </p>
   </section>
 
-  <!-- Scene 3: Growth -->
+
   <section id="scene3" class="scene" aria-label="Growth">
     <p>The cloud thickens, sprouting geometric plants.</p>
     <div id="growth-shapes"></div>
   </section>
 
-  <!-- Scene 4: Reflection Pool -->
+
   <section id="scene4" class="scene" aria-label="Reflection Pool">
     <p>It learns from your gestures.</p>
     <div id="reflection-pool"></div>
   </section>
 
-  <!-- Scene 5: The Network Soil -->
+
   <section id="scene5" class="scene" aria-label="The Network Soil">
     <canvas id="tornadoCanvas"></canvas>
     <p>Layers beneath the surface reveal cables and server-like roots.</p>
     <div id="network-soil"></div>
   </section>
 
-  <!-- Scene 6: Memory Garden -->
+ 
   <section id="scene6" class="scene" aria-label="Memory Garden">
     <p>Fragments of previous visitors’ interactions stored as semi-transparent traces.</p>
   </section>
 
-  <!-- Scene 7: Weather Report -->
+  
   <section id="scene7" class="scene" aria-label="Weather Report">
     <p>Data visualized as evolving weather — rain, wind, storms.</p>
     <div id="weather-icons"></div>
   </section>
 
-  <!-- Scene 8: Discomfort -->
+
   <section id="scene8" class="scene" aria-label="Discomfort">
     <div id="glitch-text">The field sees you.</div>
   </section>
 
-  <!-- Scene 9: Quiet Bloom -->
+  
   <section id="scene9" class="scene" aria-label="Quiet Bloom">
     <p></p>
     <div id="quiet-flower"></div>
   </section>
 
-  <!-- Scene 10: Exit / Reflection -->
+ 
   <section id="scene10" class="scene" aria-label="Exit and Reflection">
     <p>The field forgets, but not the world.</p>
     <button id="erase-btn" aria-label="Erase your trace">Erase Your Trace</button>
   </section>
 </div>
 
-<!-- p5.js library -->
+
 <script src="https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js"></script>
 
 <script>
-  // Your existing scene switching and effects
+  // existing scene switching and effects
 
   const scenes = [...document.querySelectorAll('.scene')];
   let currentScene = 0;
@@ -520,7 +520,6 @@
 
   }, SCENE_DURATION);
 
-  // --- Scene 5 Tornado Canvas Interactive Plant-Cloud Animation ---
 
   (() => {
     const canvas = document.getElementById('tornadoCanvas');
