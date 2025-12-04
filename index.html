@@ -7,7 +7,7 @@
 <!-- Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet" />
 <style>
- 
+  /* Reset */
   * {
     margin: 0; padding: 0; box-sizing: border-box;
   }
@@ -37,6 +37,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 1.8s ease;
+    background: transparent;
   }
   .scene.active {
     opacity: 1;
@@ -57,39 +58,70 @@
     line-height: 1.5;
   }
 
-
+  /* --- Scene 1: Home - fog canvas --- */
   #scene1 {
-    background: radial-gradient(circle at center, #f6fafc 0%, #c9d9e7 70%);
     cursor: default;
+    background: #c9d9e7;
+    overflow: hidden;
   }
-  #fog {
+  #scene1 .instruction {
+    margin-top: 20px;
+    font-size: 1.25rem;
+    font-style: italic;
+    color: #334e6f;
+    max-width: 400px;
+  }
+  #fog-canvas {
     position: fixed;
-    inset: 0;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
     pointer-events: none;
-    background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255 255 255 / 0.25), transparent 70%);
-    transition: background-position 0.2s ease;
-    mix-blend-mode: screen;
-    filter: blur(40px);
     z-index: 1;
+    mix-blend-mode: screen;
+  }
+  .cloud {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, rgba(255,255,255,0.8) 40%, transparent 80%);
+    border-radius: 50%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    filter: blur(12px);
+    will-change: transform, opacity;
   }
 
-
+  /* --- Scene 2: Data Mist --- */
   #scene2 {
     background: #dceeff;
     cursor: crosshair;
     position: relative;
-    overflow: hidden;
   }
-  #scene2 canvas {
-    position: absolute;
+  #particles {
+    position: fixed;
     inset: 0;
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-    pointer-events: auto;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 10;
+  }
+  .particle {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(0, 255, 255, 0.3);
+    mix-blend-mode: screen;
+    animation: floatUp 5s linear forwards;
+  }
+  @keyframes floatUp {
+    to {
+      transform: translateY(-120px);
+      opacity: 0;
+    }
   }
 
-
+  /* --- Scene 3: Growth --- */
   #scene3 {
     background: #e4f1ff;
     position: relative;
@@ -108,15 +140,17 @@
     height: 0;
     background: linear-gradient(180deg, #60a5fa, #2563eb);
     clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-    opacity: 0.7;
+    opacity: var(--opacity, 0.7);
+    transform-origin: bottom center;
     animation: growPlant 2.5s forwards;
+    will-change: transform, opacity, height;
   }
   @keyframes growPlant {
     from { height: 0; opacity: 0.5; }
     to { height: 80px; opacity: 0.7; }
   }
 
-
+  /* --- Scene 4: Reflection Pool --- */
   #scene4 {
     background: #c8e1ff;
     cursor: pointer;
@@ -138,6 +172,13 @@
     background: radial-gradient(circle at center, rgba(255,255,255,0.3), transparent 70%);
     pointer-events: none;
   }
+  .ripple {
+    position: absolute;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    animation: ripple 1.2s ease-out forwards;
+    pointer-events: none;
+  }
   @keyframes ripple {
     0% {
       transform: scale(0.1);
@@ -149,35 +190,12 @@
     }
   }
 
-
+  /* --- Scene 5: Network Soil --- */
   #scene5 {
-    position: relative;
     background: #1f2937;
-    color: #cbd5e1;
-    font-family: 'IM Fell DW Pica', serif;
-    overflow: hidden;
-    padding: 2rem;
-    user-select: none;
+    color: #9ca3af;
+    font-family: monospace;
   }
-
-  #scene5 p {
-    position: relative;
-    z-index: 10;
-    font-size: 1.25rem;
-    text-shadow: 0 0 6px rgba(0,0,0,0.5);
-  }
-
-  #tornadoCanvas {
-    position: absolute;
-    top: 0; left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    height: 100%;
-    pointer-events: auto;
-    z-index: 5;
-    mix-blend-mode: screen;
-  }
-
   #network-soil {
     position: absolute;
     bottom: 0;
@@ -191,7 +209,6 @@
     background-repeat: repeat-x;
     background-size: 40px 120px;
     box-shadow: inset 0 0 30px #0f172a;
-    z-index: 10;
   }
   #network-soil::before {
     content: "||====||====||====||====||";
@@ -205,7 +222,7 @@
     user-select: none;
   }
 
- 
+  /* --- Scene 6: Memory Garden --- */
   #scene6 {
     background: #f9fafb;
     position: relative;
@@ -219,9 +236,14 @@
     pointer-events: none;
     user-select: none;
     white-space: nowrap;
+    animation: floatUpSlow 10s linear infinite;
+  }
+  @keyframes floatUpSlow {
+    0% { transform: translateY(20px); opacity: 0.15; }
+    100% { transform: translateY(-120px); opacity: 0; }
   }
 
-
+  /* --- Scene 7: Weather Report --- */
   #scene7 {
     background: #dbeafe;
     position: relative;
@@ -237,9 +259,15 @@
     color: #3b82f6;
     opacity: 0.3;
     user-select: none;
+    animation: floatDown 15s linear infinite;
+  }
+  @keyframes floatDown {
+    0% { transform: translateY(-60px); opacity: 0; }
+    30% { opacity: 0.3; }
+    100% { transform: translateY(100vh); opacity: 0; }
   }
 
-
+  /* --- Scene 8: Discomfort --- */
   #scene8 {
     background: #000;
     color: #fff;
@@ -265,7 +293,7 @@
     100% { text-shadow: -2px 0 red, 2px 0 cyan; }
   }
 
-
+  /* --- Scene 9: Quiet Bloom --- */
   #scene9 {
     background: #f3f4f6;
     color: #6b7280;
@@ -280,13 +308,14 @@
       inset 0 0 15px #e5e7eb;
     animation: slowPulse 6s ease-in-out infinite;
     margin-top: 2rem;
+    user-select: none;
   }
   @keyframes slowPulse {
     0%, 100% { transform: scale(1); opacity: 0.5; }
     50% { transform: scale(1.05); opacity: 1; }
   }
 
- 
+  /* --- Scene 10: Exit / Reflection --- */
   #scene10 {
     background: #1e293b;
     color: #f9fafb;
@@ -315,337 +344,459 @@
 <body>
 <div id="container">
 
- 
+  <!-- Scene 1: Home -->
   <section id="scene1" class="scene active" aria-label="Home: The Cloud Field">
-    <div id="fog"></div>
-    <h1>The Cloud Field</h1>
-    <p>“Every trace you leave becomes weather.”</p>
-  </section>
-
- 
-  <section id="scene2" class="scene" aria-label="Data Mist">
-    <p style="position: relative; z-index: 10; color: #004466; font-weight: 600;">
-      You think you browse; the field listens.
+     <h1>The Cloud Field</h1>
+    <p class="instruction">
+      This space is made to observe and interact intuitively with your mouse and the arrows of your keyboard.<br/>
+      Watch how it gently regenerates itself as you move.
     </p>
+    <canvas id="fog-canvas"></canvas>
   </section>
 
+  <!-- Scene 2: Data Mist -->
+  <section id="scene2" class="scene" aria-label="Data Mist">
+    <p>You think you browse; the field listens.</p>
+    <div id="particles"></div>
+  </section>
 
+  <!-- Scene 3: Growth -->
   <section id="scene3" class="scene" aria-label="Growth">
     <p>The cloud thickens, sprouting geometric plants.</p>
     <div id="growth-shapes"></div>
   </section>
 
-
+  <!-- Scene 4: Reflection Pool -->
   <section id="scene4" class="scene" aria-label="Reflection Pool">
     <p>It learns from your gestures.</p>
     <div id="reflection-pool"></div>
   </section>
 
-
+  <!-- Scene 5: The Network Soil -->
   <section id="scene5" class="scene" aria-label="The Network Soil">
-    <canvas id="tornadoCanvas"></canvas>
     <p>Layers beneath the surface reveal cables and server-like roots.</p>
     <div id="network-soil"></div>
   </section>
 
- 
+  <!-- Scene 6: Memory Garden -->
   <section id="scene6" class="scene" aria-label="Memory Garden">
-    <p>Fragments of previous visitors’ interactions stored as semi-transparent traces.</p>
+    <p>Echoes of past encounters weave through the mist as gentle, transparent whispers..</p>
   </section>
 
-  
+  <!-- Scene 7: Weather Report -->
   <section id="scene7" class="scene" aria-label="Weather Report">
     <p>Data visualized as evolving weather — rain, wind, storms.</p>
     <div id="weather-icons"></div>
   </section>
 
-
+  <!-- Scene 8: Discomfort -->
   <section id="scene8" class="scene" aria-label="Discomfort">
     <div id="glitch-text">The field sees you.</div>
   </section>
 
-  
+  <!-- Scene 9: Quiet Bloom -->
   <section id="scene9" class="scene" aria-label="Quiet Bloom">
-    <p></p>
     <div id="quiet-flower"></div>
   </section>
 
- 
+  <!-- Scene 10: Exit / Reflection -->
   <section id="scene10" class="scene" aria-label="Exit and Reflection">
     <p>The field forgets, but not the world.</p>
     <button id="erase-btn" aria-label="Erase your trace">Erase Your Trace</button>
   </section>
+
 </div>
 
-
-<script src="https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js"></script>
-
 <script>
-  // existing scene switching and effects
-
+  // Scene management
   const scenes = [...document.querySelectorAll('.scene')];
   let currentScene = 0;
-  const SCENE_DURATION = 15000; // 15s per scene
 
-  // Fog background movement for Scene 1
-  const fog = document.getElementById('fog');
-  document.addEventListener('mousemove', (e) => {
-    if (scenes[currentScene].id === 'scene1') {
-      const x = e.clientX / window.innerWidth * 100;
-      const y = e.clientY / window.innerHeight * 100;
-      fog.style.setProperty('--mouse-x', x + '%');
-      fog.style.setProperty('--mouse-y', y + '%');
+  // Scene activation helper
+  function activateScene(index) {
+    scenes.forEach((scene, i) => {
+      scene.classList.toggle('active', i === index);
+    });
+    currentScene = index;
+  }
+  activateScene(currentScene);
+
+  // Scene 1: Fog canvas with procedural noise & clouds
+  const fogCanvas = document.getElementById('fog-canvas');
+  const ctx = fogCanvas.getContext('2d');
+  let width, height;
+  function resizeCanvas() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    fogCanvas.width = width;
+    fogCanvas.height = height;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class SimplexNoise {
+    constructor(r = Math) {
+      this.grad3 = new Float32Array([1,1,0,-1,1,0,1,-1,0,-1,-1,0,
+                                   1,0,1,-1,0,1,1,0,-1,-1,0,-1,
+                                   0,1,1,0,-1,1,0,1,-1,0,-1,-1]);
+      this.p = new Uint8Array(256);
+      for(let i=0; i<256; i++) this.p[i] = i;
+      for(let i=255; i>0; i--) {
+        let n = Math.floor((i+1)*r.random());
+        let q = this.p[i];
+        this.p[i] = this.p[n];
+        this.p[n] = q;
+      }
+      this.perm = new Uint8Array(512);
+      for(let i=0; i<512; i++) this.perm[i] = this.p[i & 255];
     }
+    dot(g, x, y) { return g[0]*x + g[1]*y; }
+    noise(xin, yin) {
+      const F2 = 0.5*(Math.sqrt(3.0)-1.0);
+      const G2 = (3.0-Math.sqrt(3.0))/6.0;
+      let n0, n1, n2;
+      let s = (xin+yin)*F2;
+      let i = Math.floor(xin+s);
+      let j = Math.floor(yin+s);
+      let t = (i+j)*G2;
+      let X0 = i-t;
+      let Y0 = j-t;
+      let x0 = xin - X0;
+      let y0 = yin - Y0;
+      let i1, j1;
+      if(x0>y0) { i1=1; j1=0; } else { i1=0; j1=1; }
+      let x1 = x0 - i1 + G2;
+      let y1 = y0 - j1 + G2;
+      let x2 = x0 - 1.0 + 2.0*G2;
+      let y2 = y0 - 1.0 + 2.0*G2;
+      let ii = i & 255;
+      let jj = j & 255;
+      let gi0 = this.perm[ii+this.perm[jj]] % 12;
+      let gi1 = this.perm[ii+i1+this.perm[jj+j1]] % 12;
+      let gi2 = this.perm[ii+1+this.perm[jj+1]] % 12;
+      let grad3 = this.grad3;
+      let t0 = 0.5 - x0*x0 - y0*y0;
+      if(t0<0) n0=0; else {
+        t0 *= t0;
+        n0 = t0 * t0 * this.dot(grad3.subarray(gi0*3, gi0*3+2), x0, y0);
+      }
+      let t1 = 0.5 - x1*x1 - y1*y1;
+      if(t1<0) n1=0; else {
+        t1 *= t1;
+        n1 = t1 * t1 * this.dot(grad3.subarray(gi1*3, gi1*3+2), x1, y1);
+      }
+      let t2 = 0.5 - x2*x2 - y2*y2;
+      if(t2<0) n2=0; else {
+        t2 *= t2;
+        n2 = t2 * t2 * this.dot(grad3.subarray(gi2*3, gi2*3+2), x2, y2);
+      }
+      return 70.0*(n0+n1+n2);
+    }
+  }
+  const simplex = new SimplexNoise();
+
+  let fogMemory = [];
+  const maxMemoryPoints = 500;
+
+  let mousePos = {x: width/2, y: height/2};
+  let lastMousePos = {...mousePos};
+  let lastCloudSpawn = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mousePos.x = e.clientX;
+    mousePos.y = e.clientY;
+
+    fogMemory.push({x: e.clientX, y: e.clientY, time: performance.now()});
+    if(fogMemory.length > maxMemoryPoints) fogMemory.shift();
   });
 
-  // Scene 3 Growth plants container and logic
-  const growthContainer = document.getElementById('growth-shapes');
+  function createCloud(x, y, speedX, speedY) {
+    const cloud = document.createElement('div');
+    cloud.className = 'cloud';
+    cloud.style.left = x + 'px';
+    cloud.style.top = y + 'px';
+    cloud.style.opacity = Math.min(1, Math.abs(speedX)+Math.abs(speedY));
+    cloud.style.transform = `translate(0, 0) scale(${0.8 + Math.random()*0.5})`;
+    document.body.appendChild(cloud);
 
-  function createPlantAt(x, y) {
+    const lifetime = 2500 + Math.random()*1000;
+    let startTime = performance.now();
+
+    function animate() {
+      const elapsed = performance.now() - startTime;
+      if(elapsed > lifetime) {
+        cloud.remove();
+        return;
+      }
+      let decay = 1 - elapsed / lifetime;
+      cloud.style.transform = `translate(${speedX * decay * 50}px, ${speedY * decay * 50}px) scale(${0.8 + Math.random()*0.5})`;
+      cloud.style.opacity = decay * Math.min(1, Math.abs(speedX) + Math.abs(speedY));
+      requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  function animateFog(time) {
+    ctx.clearRect(0, 0, width, height);
+
+    let imgData = ctx.createImageData(width, height);
+    let data = imgData.data;
+
+    for(let y=0; y<height; y+=6){
+      for(let x=0; x<width; x+=6){
+        let n = simplex.noise(x*0.008, y*0.008 + time*0.0002);
+        let brightnessBoost = 0;
+        for(let pt of fogMemory){
+          let dx = pt.x - x;
+          let dy = pt.y - y;
+          let dist = Math.sqrt(dx*dx + dy*dy);
+          let age = (time - pt.time);
+          if(dist < 100 && age < 15000){
+            brightnessBoost += (100 - dist) / 100 * Math.max(0, 1 - age / 15000);
+          }
+        }
+        let brightness = 120 + n*60 + brightnessBoost*40;
+        brightness = Math.min(255, Math.max(0, brightness));
+        let idx = (y*width + x)*4;
+        data[idx] = brightness;
+        data[idx+1] = brightness;
+        data[idx+2] = brightness + 10;
+        data[idx+3] = 220;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // Clouds spawn
+    let dx = mousePos.x - lastMousePos.x;
+    let dy = mousePos.y - lastMousePos.y;
+    let dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist > 5 && performance.now() - lastCloudSpawn > 60){
+      createCloud(mousePos.x, mousePos.y, dx*0.02, dy*0.02);
+      lastCloudSpawn = performance.now();
+    }
+    lastMousePos = {...mousePos};
+
+    // Transition trigger: mouse at right 20%
+    if(currentScene === 0 && mousePos.x > width*0.8){
+      fadeToScene(1);
+    }
+
+    if(currentScene === 0) {
+      requestAnimationFrame(animateFog);
+    }
+  }
+
+  animateFog(performance.now());
+
+  // Scene 2 Data Mist
+  const particlesContainer = document.getElementById('particles');
+  let dataMistMouseMoveHandler = null;
+
+  function dataMistSpawn(e) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.left = (e.clientX + (Math.random()*20-10)) + 'px';
+    particle.style.top = (e.clientY + (Math.random()*20-10)) + 'px';
+    particlesContainer.appendChild(particle);
+
+    setTimeout(() => {
+      particle.remove();
+    }, 5000);
+  }
+
+  // Scene 3 Growth - generate "plants"
+  const growthContainer = document.getElementById('growth-shapes');
+  function createPlant(xPercent, delay) {
     const plant = document.createElement('div');
     plant.className = 'plant';
-    plant.style.left = (x - 9) + 'px'; // center horizontally (18px wide)
-    plant.style.bottom = '0'; // grow from bottom
+    plant.style.left = `${xPercent}%`;
+    plant.style.setProperty('--opacity', 0.7 + Math.random() * 0.3);
+    plant.style.animationDelay = `${delay}s`;
     growthContainer.appendChild(plant);
-    setTimeout(() => plant.remove(), 4000);
+    setTimeout(() => {
+      plant.style.height = '80px';
+    }, delay * 1000);
   }
 
-  // Reflection Pool ripple effect
+  function generatePlants() {
+    growthContainer.innerHTML = '';
+    const count = 15;
+    for(let i=0; i<count; i++){
+      createPlant(100 * i/count + Math.random()*5, i * 0.2);
+    }
+  }
+
+  // Scene 4 Reflection Pool - ripples on click or mouse move
   const reflectionPool = document.getElementById('reflection-pool');
-  reflectionPool?.addEventListener('mousemove', (e) => {
+  function createRipple(x, y) {
     const ripple = document.createElement('div');
-    ripple.style.position = 'absolute';
-    ripple.style.width = ripple.style.height = '50px';
-    ripple.style.borderRadius = '50%';
-    ripple.style.background = 'rgba(255,255,255,0.3)';
-    ripple.style.left = (e.offsetX - 25) + 'px';
-    ripple.style.top = (e.offsetY - 25) + 'px';
-    ripple.style.pointerEvents = 'none';
-    ripple.style.animation = 'ripple 1s ease-out';
+    ripple.className = 'ripple';
+    ripple.style.left = x + 'px';
+    ripple.style.top = y + 'px';
     reflectionPool.appendChild(ripple);
-    ripple.addEventListener('animationend', () => ripple.remove());
-  });
-
-  // Memory Garden fragments
-  const memoryGarden = document.getElementById('scene6');
-  const memoryTexts = [
-    "Shared human-machine memory",
-    "Echoes of Bush’s memex",
-    "Traces of past visitors",
-    "Faint digital ghosts",
-    "Fragments linger"
-  ];
-  let memoryFrags = [];
-
-  function showMemoryFragments() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    memoryTexts.forEach((text, i) => {
-      const x = Math.random() * (width - 200);
-      const y = Math.random() * (height - 50);
-      const frag = document.createElement('div');
-      frag.className = 'memory-fragment';
-      frag.textContent = text;
-      frag.style.left = `${x}px`;
-      frag.style.top = `${y}px`;
-      frag.style.opacity = 0;
-      memoryGarden.appendChild(frag);
-      memoryFrags.push(frag);
-      setTimeout(() => {
-        frag.style.opacity = 0.15;
-      }, i * 800);
-    });
-  }
-  function clearMemoryFragments() {
-    memoryFrags.forEach(frag => frag.remove());
-    memoryFrags = [];
+    setTimeout(() => ripple.remove(), 1200);
   }
 
-  // Weather report icons logic
-  const weatherContainer = document.getElementById('weather-icons');
-  const weatherSymbols = ['🌧️', '🌬️', '⛈️', '🌦️', '🌩️'];
-  let weatherInterval;
+  function reflectionPoolHandler(e) {
+    const rect = reflectionPool.getBoundingClientRect();
+    createRipple(e.clientX - rect.left, e.clientY - rect.top);
+  }
 
+  // Scene 5 Network Soil - no interactivity but some animation
+  // (simulate blinking cables)
+  const networkSoil = document.getElementById('network-soil');
+  let soilBlinkInterval = null;
+  function startSoilAnimation() {
+    let on = false;
+    soilBlinkInterval = setInterval(() => {
+      if(on){
+        networkSoil.style.backgroundColor = '#1f2937';
+      } else {
+        networkSoil.style.backgroundColor = '#334155';
+      }
+      on = !on;
+    }, 800);
+  }
+  function stopSoilAnimation() {
+    clearInterval(soilBlinkInterval);
+    networkSoil.style.backgroundColor = '#1f2937';
+  }
+
+  // Scene 6 Memory Garden - floating fragments
+  function createMemoryFragment(text, x, y, delay) {
+    const frag = document.createElement('div');
+    frag.className = 'memory-fragment';
+    frag.textContent = text;
+    frag.style.left = x + 'px';
+    frag.style.top = y + 'px';
+    frag.style.animationDelay = delay + 's';
+    document.getElementById('scene6').appendChild(frag);
+  }
+  function generateMemoryFragments() {
+    const texts = [
+      "trace",
+      "whisper",
+      "shadow",
+      "echo",
+      "glimmer",
+      "fragment",
+      "memory",
+      "trace"
+    ];
+    const scene6 = document.getElementById('scene6');
+    scene6.querySelectorAll('.memory-fragment').forEach(e => e.remove());
+    for(let i=0; i<texts.length; i++) {
+      createMemoryFragment(texts[i], Math.random()*window.innerWidth, window.innerHeight + 20, i * 1.8);
+    }
+  }
+
+  // Scene 7 Weather Report - floating weather icons
+  const weatherIconsContainer = document.getElementById('weather-icons');
+  const weatherSymbols = ['☁️', '🌧️', '🌪️', '🌨️', '🌤️'];
   function createWeatherIcon() {
     const icon = document.createElement('div');
     icon.className = 'weather-icon';
-    icon.textContent = weatherSymbols[Math.floor(Math.random() * weatherSymbols.length)];
-    icon.style.left = Math.random() * (window.innerWidth - 50) + 'px';
-    icon.style.top = Math.random() * (window.innerHeight - 50) + 'px';
-    weatherContainer.appendChild(icon);
-    setTimeout(() => {
-      icon.style.transition = 'transform 5s linear, opacity 5s linear';
-      icon.style.transform = 'translateY(-150px)';
-      icon.style.opacity = '0';
-    }, 50);
-    setTimeout(() => icon.remove(), 5500);
+    icon.textContent = weatherSymbols[Math.floor(Math.random()*weatherSymbols.length)];
+    icon.style.left = Math.random()*window.innerWidth + 'px';
+    icon.style.animationDuration = (10 + Math.random()*10) + 's';
+    weatherIconsContainer.appendChild(icon);
+    setTimeout(() => icon.remove(), 20000);
   }
-
+  let weatherInterval = null;
   function startWeather() {
-    weatherInterval = setInterval(createWeatherIcon, 800);
+    weatherInterval = setInterval(createWeatherIcon, 600);
   }
   function stopWeather() {
     clearInterval(weatherInterval);
-    weatherContainer.innerHTML = '';
+    weatherIconsContainer.innerHTML = '';
   }
 
-  // Erase your trace button
+  // Scene 8 Discomfort - glitch text animation (handled by CSS animation)
+
+  // Scene 9 Quiet Bloom - slow pulsing flower (CSS)
+
+  // Scene 10 Exit / Reflection - button to erase trace and return to Scene 1
+
   const eraseBtn = document.getElementById('erase-btn');
   eraseBtn.addEventListener('click', () => {
-    localStorage.clear();
-    alert("Your trace has been erased.");
+    fogMemory = [];
+    activateScene(0);
+    animateFog(performance.now());
   });
 
-  // Mousemove handlers for plants in Scene 3
-  document.addEventListener('mousemove', (e) => {
-    if (scenes[currentScene].id === 'scene3') {
-      createPlantAt(e.clientX, window.innerHeight - 50);
+  // Scene transitions with fade
+  function fadeToScene(index) {
+    if(index === currentScene) return;
+
+    // Cleanup previous scene if needed
+    if(currentScene === 1) {
+      document.removeEventListener('mousemove', dataMistMouseMoveHandler);
+      dataMistMouseMoveHandler = null;
+    }
+    if(currentScene === 3) {
+      growthContainer.innerHTML = '';
+    }
+    if(currentScene === 5) {
+      stopSoilAnimation();
+    }
+    if(currentScene === 6) {
+      document.getElementById('scene6').querySelectorAll('.memory-fragment').forEach(e => e.remove());
+    }
+    if(currentScene === 7) {
+      stopWeather();
+    }
+
+    activateScene(index);
+
+    // Setup new scene
+    if(index === 0) {
+      animateFog(performance.now());
+    } else {
+      cancelAnimationFrame(animateFog);
+    }
+
+    if(index === 1) {
+      dataMistMouseMoveHandler = dataMistSpawn;
+      document.addEventListener('mousemove', dataMistMouseMoveHandler);
+    }
+
+    if(index === 3) {
+      generatePlants();
+    }
+
+    if(index === 4) {
+      startSoilAnimation();
+    }
+
+    if(index === 6) {
+      generateMemoryFragments();
+    }
+
+    if(index === 7) {
+      startWeather();
+    }
+
+    if(index === 4 || index === 5) {
+      // no specific user interaction for now
+    }
+
+    if(index === 4) {
+      // start soil animation
+      startSoilAnimation();
+    }
+  }
+
+  // Keyboard navigation for testing
+  window.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight') {
+      fadeToScene((currentScene + 1) % scenes.length);
+    }
+    if(e.key === 'ArrowLeft') {
+      fadeToScene((currentScene - 1 + scenes.length) % scenes.length);
     }
   });
 
-  // Scene switching logic every SCENE_DURATION milliseconds
-  setInterval(() => {
-    scenes[currentScene].classList.remove('active');
-
-    if (scenes[currentScene].id === 'scene6') clearMemoryFragments();
-    if (scenes[currentScene].id === 'scene7') stopWeather();
-
-    currentScene++;
-    if (currentScene >= scenes.length) currentScene = 0;
-
-    scenes[currentScene].classList.add('active');
-
-    if (scenes[currentScene].id === 'scene6') showMemoryFragments();
-    if (scenes[currentScene].id === 'scene7') startWeather();
-
-  }, SCENE_DURATION);
-
-
-  (() => {
-    const canvas = document.getElementById('tornadoCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let width, height;
-    let centerX, centerY;
-
-    class LeafParticle {
-      constructor() {
-        this.reset();
-      }
-      reset() {
-        this.angle = Math.random() * Math.PI * 2;
-        this.radius = 30 + Math.random() * 120;
-        this.height = Math.random(); // 0 bottom, 1 top
-        this.size = 6 + Math.random() * 8;
-        this.speed = 0.002 + Math.random() * 0.004;
-        this.alpha = 0.2 + Math.random() * 0.3;
-        this.oscillation = Math.random() * Math.PI * 2;
-      }
-      update(deltaAngle) {
-        this.angle += this.speed * deltaAngle;
-        this.height -= 0.002;
-        if (this.height < 0) this.reset();
-        this.oscillation += 0.05;
-      }
-      draw(ctx) {
-        const spiralRadius = this.radius * (1 - this.height);
-        const x = centerX + Math.cos(this.angle + Math.sin(this.oscillation) * 0.1) * spiralRadius;
-        const y = centerY - this.height * height;
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(this.angle * 3 + this.oscillation);
-        ctx.scale(1, 0.6);
-
-        const grad = ctx.createRadialGradient(0, 0, this.size * 0.2, 0, 0, this.size);
-        grad.addColorStop(0, `hsla(140, 80%, 85%, ${this.alpha})`);
-        grad.addColorStop(1, `hsla(140, 60%, 75%, 0)`);
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, this.size, this.size * 0.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-    }
-
-    let particles = [];
-    const PARTICLE_COUNT = 130;
-    let rotationSpeed = 0.5;
-    let lastMouseX = null;
-
-    function init() {
-      resizeCanvas();
-      particles = [];
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        particles.push(new LeafParticle());
-      }
-      window.requestAnimationFrame(loop);
-    }
-
-    function resizeCanvas() {
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = width * devicePixelRatio;
-      canvas.height = height * devicePixelRatio;
-      canvas.style.width = width + 'px';
-      canvas.style.height = height + 'px';
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(devicePixelRatio, devicePixelRatio);
-      centerX = width / 2;
-      centerY = height * 0.95;
-    }
-
-    function loop() {
-      ctx.clearRect(0, 0, width, height);
-
-      let glowRadial = ctx.createRadialGradient(centerX, centerY, 30, centerX, centerY, 150);
-      glowRadial.addColorStop(0, 'rgba(180, 230, 210, 0.1)');
-      glowRadial.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-      ctx.fillStyle = glowRadial;
-      ctx.beginPath();
-      ctx.ellipse(centerX, centerY, 150, 80, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      particles.forEach(p => {
-        p.update(rotationSpeed);
-        p.draw(ctx);
-      });
-
-      requestAnimationFrame(loop);
-    }
-
-    canvas.addEventListener('mousemove', e => {
-      if (lastMouseX !== null) {
-        let deltaX = e.clientX - lastMouseX;
-        rotationSpeed += deltaX * 0.002;
-        rotationSpeed = Math.min(Math.max(rotationSpeed, -1), 1);
-      }
-      lastMouseX = e.clientX;
-    });
-
-    canvas.addEventListener('mouseleave', () => {
-      lastMouseX = null;
-      const resetSpeed = () => {
-        if (rotationSpeed > 0.51) {
-          rotationSpeed -= 0.02;
-          requestAnimationFrame(resetSpeed);
-        } else if (rotationSpeed < 0.49) {
-          rotationSpeed += 0.02;
-          requestAnimationFrame(resetSpeed);
-        } else {
-          rotationSpeed = 0.5;
-        }
-      };
-      resetSpeed();
-    });
-
-    window.addEventListener('resize', resizeCanvas);
-
-    init();
-  })();
 </script>
+
 </body>
 </html>
